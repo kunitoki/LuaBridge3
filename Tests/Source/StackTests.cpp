@@ -2770,6 +2770,36 @@ TEST_F(StackTests, UnsignedIntNotFittingGet)
     EXPECT_EQ(luabridge::ErrorCode::IntegerDoesntFitIntoLuaInteger, result.error());
 }
 
+TEST_F(StackTests, NegativeIntegerNotFittingWiderUnsignedGet)
+{
+    // A negative integer must not wrap when read as an unsigned type wider than lua_Integer, as with Lua built with
+    // LUA_32BITS
+    lua_pushinteger(L, -1);
+
+    auto resultLong = luabridge::Stack<unsigned long>::get(L, -1);
+    ASSERT_FALSE(resultLong);
+    EXPECT_EQ(luabridge::ErrorCode::IntegerDoesntFitIntoLuaInteger, resultLong.error());
+
+    auto resultLongLong = luabridge::Stack<unsigned long long>::get(L, -1);
+    ASSERT_FALSE(resultLongLong);
+    EXPECT_EQ(luabridge::ErrorCode::IntegerDoesntFitIntoLuaInteger, resultLongLong.error());
+}
+
+TEST_F(StackTests, IsIntegralRepresentableByWiderUnsigned)
+{
+    // Widening from a signed type to a wider unsigned one checks the sign, whatever the size of lua_Integer in the
+    // tested configuration
+    static_assert(! luabridge::is_integral_representable_by<uint64_t>(int32_t{ -1 }));
+    static_assert(! luabridge::is_integral_representable_by<uint32_t>(int16_t{ -1 }));
+    static_assert(! luabridge::is_integral_representable_by<uint64_t>((std::numeric_limits<int32_t>::min)()));
+    static_assert(luabridge::is_integral_representable_by<uint64_t>(int32_t{ 0 }));
+    static_assert(luabridge::is_integral_representable_by<uint64_t>((std::numeric_limits<int32_t>::max)()));
+    static_assert(luabridge::is_integral_representable_by<int64_t>(int32_t{ -1 }));
+    static_assert(luabridge::is_integral_representable_by<uint64_t>(uint32_t{ 1 }));
+
+    SUCCEED();
+}
+
 TEST_F(StackTests, LongNotFittingGet)
 {
     if constexpr (sizeof(long) < sizeof(lua_Integer))
