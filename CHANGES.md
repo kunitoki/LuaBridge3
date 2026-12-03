@@ -85,6 +85,7 @@
 * Added `LuaRef::getPointer` to retrieve a raw `const void*` to the referenced object (#257).
 * Improved `LuaException` to store and return error messages from error codes (#257).
 * Added GCC build configuration support in justfile and CMakeLists.txt (#257).
+* Fixed integer `Stack<T>::get` and `isInstance` accepting a negative integer for an unsigned type wider than `lua_Integer`, such as `unsigned long long` with Lua built with `LUA_32BITS`; the value wrapped to a large positive one instead of failing.
 
 ## Version 2.6
 
