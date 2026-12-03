@@ -1512,6 +1512,12 @@ constexpr bool is_integral_representable_by(T value)
     }
     else if constexpr (sizeof(T) < sizeof(U))
     {
+        if constexpr (! std::is_unsigned_v<T> && std::is_unsigned_v<U>)
+        {
+            if (value < 0)
+                return false;
+        }
+
         return static_cast<U>(value) >= (std::numeric_limits<U>::min)()
             && static_cast<U>(value) <= (std::numeric_limits<U>::max)();
     }
