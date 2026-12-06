@@ -147,6 +147,10 @@ Class<T> addProperty (const char* name, Getter getter);
 /// Registers a readwrite property with a getter and a setter.
 template <class Getter>
 Class<T> addProperty (const char* name, Getter getter, Setter setter);
+
+/// Registers a readwrite property with a data member.
+template <class Field>
+Class<T> addPropertyReadWrite (const char* name, Field T::*member);
 ```
 
 ### Static Function Registration
@@ -167,6 +171,10 @@ Class<T> addStaticProperty (const char* name, Getter getter);
 /// Registers a static readwrite property with a getter and a setter.
 template <class Getter>
 Class<T> addStaticProperty (const char* name, Getter getter, Setter setter);
+
+/// Registers a static readwrite property with a static data member.
+template <class Field>
+Class<T> addStaticPropertyReadWrite (const char* name, Field member);
 ```
 
 ### Metamethod Registration
